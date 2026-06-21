@@ -1,0 +1,27 @@
+# Ikkala xizmatni birga ishga tushiradi.
+# Lokal "production" testi uchun: root papkada .env fayl yarating (quyidagi
+# o'zgaruvchilar bilan) va `docker compose up --build` deб ishga tushiring.
+services:
+  bot:
+    build: ./bot
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      DIRECT_URL: ${DIRECT_URL}
+      BOT_TOKEN: ${BOT_TOKEN}
+      ADMIN_ID: ${ADMIN_ID}
+      WEBAPP_URL: ${WEBAPP_URL}
+      PORT: "4000"
+    restart: unless-stopped
+
+  web:
+    build: ./mini-app
+    environment:
+      # web -> bot ga ichki tarmoq orqali murojaat qiladi (xizmat nomi: bot)
+      BACKEND_URL: http://bot:4000
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      - bot
+    ports:
+      - "3000:3000"
+    restart: unless-stopped

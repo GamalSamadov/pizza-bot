@@ -1,0 +1,44 @@
+// Prisma sxemasi — 3 ta jadval: User, Product, Order
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // ilova uchun (pooled)
+  directUrl = env("DIRECT_URL") // migratsiyalar uchun (to'g'ridan-to'g'ri)
+}
+
+// Mijoz
+model User {
+  id         Int      @id @default(autoincrement())
+  telegramId String   @unique // Telegram ID
+  name       String // Ismi
+  phone      String? // Telefon raqami
+  orders     Order[]
+  createdAt  DateTime @default(now())
+}
+
+// Pizza (mahsulot)
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique // Nomi
+  description String // Ta'rifi
+  price       Int // Narxi (so'mda)
+  image       String // Rasm manzili
+  createdAt   DateTime @default(now())
+}
+
+// Buyurtma
+model Order {
+  id            Int      @id @default(autoincrement())
+  user          User     @relation(fields: [userId], references: [id])
+  userId        Int // Kim buyurtma qildi
+  items         Json // Nimalar oldi: [{ productId, name, price, image, quantity }]
+  total         Int // Jami summa
+  location      String // Manzil
+  customerName  String // Buyurtma paytidagi ism
+  customerPhone String // Buyurtma paytidagi telefon
+  status        String   @default("new") // Holati
+  createdAt     DateTime @default(now()) // Sana
+}
